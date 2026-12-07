@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' wss://draw-relay.hyunra94.workers.dev" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1e1f22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <script src="pwa.js" defer></script>
+  <title>Drawing Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">Drawing Studio</div>
+    <div class="group">
+      <button data-cmd="new" data-icon="newFile" data-icon-size="17" title="새 캔버스 (Ctrl+N)"><span>새로 만들기</span></button>
+      <button data-cmd="open" data-icon="open" data-icon-size="17" title="열기 (Ctrl+O)"><span>열기</span></button>
+      <button data-cmd="save" data-icon="save" data-icon-size="17" title="저장 (Ctrl+S)"><span>저장</span></button>
+      <button data-cmd="saveAs" data-icon="saveAs" data-icon-size="17" title="다른 이름으로 저장 (Ctrl+Shift+S)"><span>다른 이름으로</span></button>
+      <button data-cmd="export" data-icon="export" data-icon-size="17" title="내보내기: PNG, PSD, GIF 애니메이션 (Ctrl+E)"><span>내보내기</span></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button data-cmd="timeline" id="timelineBtn" data-icon="film" data-icon-size="17" title="애니메이션 타임라인 보이기/숨기기"><span>타임라인</span></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group page-group">
+      <button class="icon-btn" data-cmd="pagePrev" id="pagePrevBtn" data-icon="stepBack" title="앞 쪽 (PageUp)"></button>
+      <button data-cmd="pages" id="pageLabel" title="쪽 관리: 쪽 추가·복제·삭제·순서 바꾸기">1 / 1쪽</button>
+      <button class="icon-btn" data-cmd="pageNext" id="pageNextBtn" data-icon="stepForward" title="다음 쪽 (PageDown)"></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button class="icon-btn" data-cmd="undo" data-icon="undo" title="실행 취소 (Ctrl+Z)"></button>
+      <button class="icon-btn" data-cmd="redo" data-icon="redo" title="다시 실행 (Ctrl+Y)"></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group view-group">
+      <button class="icon-btn" data-cmd="zoomOut" data-icon="zoomOut" title="축소 (-)"></button>
+      <span id="zoomLabel">100%</span>
+      <button class="icon-btn" data-cmd="zoomIn" data-icon="zoomIn" title="확대 (+)"></button>
+      <button class="icon-btn" data-cmd="fit" data-icon="fit" title="화면에 맞추기 (Ctrl+0)"></button>
+      <button class="icon-btn" data-cmd="rotateLeft" data-icon="rotateLeft" title="왼쪽 회전 (Shift+R)"></button>
+      <span id="rotLabel">0°</span>
+      <button class="icon-btn" data-cmd="rotateRight" data-icon="rotateRight" title="오른쪽 회전 (R)"></button>
+      <button class="icon-btn" data-cmd="flip" data-icon="flip" title="좌우 반전 보기 (F)"></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button class="icon-btn" data-cmd="phone" id="phoneBtn" data-icon="phone" title="폰을 단축키 패드로 쓰기"></button>
+      <button class="icon-btn" data-cmd="togglePanels" id="panelsBtn" data-icon="sidebar" title="오른쪽 패널 접기/펼치기 (Tab)"></button>
+      <button class="icon-btn" data-cmd="fullscreen" id="fullscreenBtn" data-icon="maximize" title="전체 화면 (F11)"></button>
+    </div>
+    <div id="autosaveLabel" title="작업은 자동으로 이 기기에 보관됩니다"></div>
+  </header>
+
+  <div id="main">
+    <nav id="toolbar">
+      <button class="tool" data-tool="brush" data-icon="brush" data-icon-size="22" title="브러시 (B)"><span>브러시</span></button>
+      <button class="tool" data-tool="eraser" data-icon="eraser" data-icon-size="22" title="지우개 (E)"><span>지우개</span></button>
+      <button class="tool" data-tool="select" data-icon="select" data-icon-size="22" title="선택 영역 (M)"><span>선택</span></button>
+      <button class="tool" data-tool="transform" data-icon="move" data-icon-size="22" title="이동/변형 (V, Ctrl+T)"><span>변형</span></button>
+      <button class="tool" data-tool="vedit" data-icon="vedit" data-icon-size="22" title="선 편집: 벡터 선 고르기·옮기기·모양 고치기 (O)"><span>선 편집</span></button>
+      <button class="tool" data-tool="shape" data-icon="shape" data-icon-size="22" title="도형: 직선·사각형·타원 (U)"><span>도형</span></button>
+      <button class="tool" data-tool="ruler" data-icon="ruler" data-icon-size="22" title="자 놓기 (켜기/끄기: /)"><span>자</span></button>
+      <button class="tool" data-tool="frame" data-icon="frame" data-icon-size="22" title="컷 나누기: 칸을 가로질러 선을 그어 나누기"><span>컷</span></button>
+      <button class="tool" data-tool="balloon" data-icon="balloon" data-icon-size="22" title="말풍선: 끌어서 만들고 글 넣기"><span>말풍선</span></button>
+      <button class="tool" data-tool="tone" data-icon="tone" data-icon-size="22" title="톤: 선으로 둘러싸인 곳을 눌러 톤 붙이기"><span>톤</span></button>
+      <button class="tool" data-tool="fill" data-icon="fill" data-icon-size="22" title="채우기 (G)"><span>채우기</span></button>
+      <button class="tool" data-tool="eyedropper" data-icon="eyedropper" data-icon-size="22" title="스포이드 (I, Alt 누르는 동안)"><span>스포이드</span></button>
+      <button class="tool" data-tool="hand" data-icon="hand" data-icon-size="22" title="손 (H, Space 누르는 동안)"><span>손</span></button>
+      <div class="swatch-pair">
+        <div id="fgSwatch" title="그리기 색"></div>
+        <div id="bgSwatch" title="보조 색 (X로 교체)"></div>
+      </div>
+    </nav>
+
+    <div id="center">
+    <section id="stage">
+      <canvas id="view"></canvas>
+      <div id="cursor"></div>
+      <div id="sideSliders">
+        <div class="side-slider" id="sideSize" title="브러시 크기 (위아래로 끌기)"><div class="ss-fill"></div><div class="ss-knob"></div><span class="ss-label">크기</span></div>
+        <div class="side-slider" id="sideOpacity" title="불투명도 (위아래로 끌기)"><div class="ss-fill"></div><div class="ss-knob"></div><span class="ss-label">불투명</span></div>
+        <div class="ss-bubble" id="sideBubble" hidden></div>
+      </div>
+      <div id="quickBar">
+        <button id="quickErase" data-icon="eraser" data-icon-size="22" title="펜 ↔ 지우개 전환 (E)"><span>지우개</span></button>
+        <button id="quickRuler" data-icon="ruler" data-icon-size="22" title="자에 맞춰 그리기 켜기/끄기 (/)"><span>자</span></button>
+        <button data-cmd="undo" data-icon="undo" data-icon-size="22" title="실행 취소"></button>
+        <button data-cmd="redo" data-icon="redo" data-icon-size="22" title="다시 실행"></button>
+        <button id="quickFinger" data-icon="hand" data-icon-size="22" title="손가락으로 그리기 / 손가락은 화면 이동만"><span>손가락</span></button>
+      </div>
+      <div id="status"></div>
+    </section>
+    <div id="timeline" hidden></div>
+    </div>
+
+    <aside id="panels">
+      <div class="panel">
+        <div class="panel-title">색</div>
+        <div id="colorPicker"></div>
+        <div id="recentColors"></div>
+      </div>
+
+      <div class="panel" id="toolPanel">
+        <div class="panel-title">도구 속성 <span id="toolName"></span></div>
+        <div id="brushPresets"></div>
+        <div id="toolProps"></div>
+      </div>
+
+      <div class="panel grow">
+        <div class="panel-title">레이어</div>
+        <div id="layerProps">
+          <label>합성 <select id="layerBlend"></select></label>
+          <label>불투명도 <input type="range" id="layerOpacity" min="0" max="100" /> <span id="layerOpacityVal"></span></label>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" id="layerLockAlpha" /> 투명 픽셀 잠금</label>
+            <label class="check" title="바로 아래 레이어에 그려진 범위 안에서만 보이게 함"><input type="checkbox" id="layerClip" /> 아래 레이어에 클리핑</label>
+          </div>
+        </div>
+        <div id="layerList"></div>
+        <div class="layer-actions">
+          <button data-cmd="layerAdd" data-icon="plus" data-icon-size="17" title="새 레이어 (Ctrl+Shift+N)"></button>
+          <button data-cmd="layerAddVector" data-icon="vector" data-icon-size="17" title="새 벡터 레이어 (선 단위로 지우기, 깨지지 않는 변형)"></button>
+          <button data-cmd="layerGroup" data-icon="folderPlus" data-icon-size="17" title="폴더로 묶기 / 풀기 (Ctrl+G)"></button>
+          <button data-cmd="layerDup" data-icon="copy" data-icon-size="17" title="복제"></button>
+          <button data-cmd="layerUp" data-icon="up" data-icon-size="17" title="위로"></button>
+          <button data-cmd="layerDown" data-icon="down" data-icon-size="17" title="아래로"></button>
+          <button data-cmd="layerMerge" data-icon="merge" data-icon-size="17" title="아래 레이어와 결합 (Ctrl+Shift+E)"></button>
+          <button data-cmd="layerClear" data-icon="clear" data-icon-size="17" title="지우기 (Delete)"></button>
+          <button data-cmd="layerDelete" data-icon="trash" data-icon-size="17" title="삭제"></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="recoverDialog">
+    <form method="dialog">
+      <h3>저장하지 않은 작업이 있어요</h3>
+      <div class="recover-body">
+        <canvas id="recoverThumb" width="220" height="140"></canvas>
+        <div id="recoverInfo"></div>
+      </div>
+      <div class="dialog-actions">
+        <button value="discard">버리기</button>
+        <button value="restore" class="primary">복구하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="exportDialog">
+    <form method="dialog">
+      <h3>내보내기</h3>
+      <div class="export-choices">
+        <button value="png" class="export-choice"><b>PNG 이미지</b><small>모든 레이어를 한 장으로 합친 그림</small></button>
+        <button value="psd" class="export-choice"><b>PSD 파일</b><small>레이어·폴더째 저장 (포토샵, 클립 스튜디오에서 열기)</small></button>
+      </div>
+      <div id="animExport">
+        <div class="export-sub">애니메이션 <span id="animExportInfo"></span></div>
+        <div class="export-choices">
+          <button value="gif" class="export-choice"><b>GIF 애니메이션</b><small>움직이는 그림 한 장 (메신저·웹에 올리기)</small></button>
+          <button value="zip" class="export-choice"><b>PNG 연번 (ZIP)</b><small>프레임마다 PNG 한 장씩, ZIP 하나로 묶음</small></button>
+          <button value="mp4" id="exportMp4" class="export-choice"><b>동영상 MP4</b><small>소리까지 함께. 휴대폰·유튜브·메신저 어디서나 재생</small></button>
+          <button value="webm" id="exportWebm" class="export-choice"><b>동영상 WebM</b><small>소리까지 함께. 웹 브라우저용</small></button>
+        </div>
+        <label class="export-scale">크기
+          <select id="animScale">
+            <option value="1">100%</option>
+            <option value="0.5">50%</option>
+            <option value="0.25">25%</option>
+          </select>
+        </label>
+      </div>
+      <div id="pagesExport">
+        <div class="export-sub">여러 쪽 <span id="pagesExportInfo"></span></div>
+        <div class="export-choices">
+          <button value="pages" class="export-choice"><b>모든 쪽 PNG (ZIP)</b><small>쪽마다 PNG 한 장씩, ZIP 하나로 묶음 (PNG·PSD는 지금 쪽만)</small></button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button value="cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pagesDialog">
+    <form method="dialog">
+      <h3>쪽 관리</h3>
+      <div id="pagesGrid"></div>
+      <div class="pages-actions">
+        <button type="button" data-page="pageAdd" title="지금 쪽 다음에 빈 쪽 (칸 나눔은 지금 쪽과 같게)">새 쪽</button>
+        <button type="button" data-page="pageDup" title="지금 쪽을 그림째 복사">이 쪽 복제</button>
+        <button type="button" id="pageMoveLeft" data-page="left">◀ 앞으로</button>
+        <button type="button" id="pageMoveRight" data-page="right">뒤로 ▶</button>
+        <button type="button" id="pageDeleteBtn" data-page="pageDelete">이 쪽 삭제</button>
+      </div>
+      <div class="dialog-actions">
+        <button value="close" class="primary">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="textDialog">
+    <form method="dialog">
+      <h3>말풍선 글</h3>
+      <textarea id="balloonText" rows="4" placeholder="대사를 입력하세요. 줄을 바꾸려면 Enter"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel">취소</button>
+        <button value="ok" class="primary" id="balloonTextOk">넣기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="phoneDialog">
+    <form method="dialog">
+      <h3>폰을 단축키 패드로 쓰기</h3>
+      <div class="phone-body">
+        <div id="phoneQrBox"><canvas id="phoneQr" width="246" height="246"></canvas></div>
+        <div class="phone-info">
+          <p>폰 카메라로 QR 코드를 찍으면 폰 브라우저에 단축키 패드가 열려요. 폰에 앱을 설치할 필요는 없어요.</p>
+          <p id="phoneStatus" class="phone-status"></p>
+          <ul>
+            <li>실행 취소, 도구 바꾸기, 누르는 동안 스포이드·손, 크기·불투명도, 자주 쓰는 색</li>
+            <li>버튼 배치는 폰 패드의 <b>편집</b>에서 바꿀 수 있어요 (폰에 저장).</li>
+            <li>한 번 연결한 폰은 다음에도 패드 주소를 열면 바로 이어져요.</li>
+          </ul>
+          <p class="phone-url"><span id="phoneUrl"></span> <button type="button" id="phoneCopy">주소 복사</button></p>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="phoneNew" title="예전 코드로 연결한 폰은 더 이상 이어지지 않아요">새 코드 만들기</button>
+        <button type="button" id="phoneToggle">연결 끄기</button>
+        <button value="close" class="primary">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="newDialog">
+    <form method="dialog">
+      <h3>새 캔버스</h3>
+      <div class="presets">
+        <button type="button" data-size="1920x1080">1920×1080</button>
+        <button type="button" data-size="2480x3508">A4 300dpi</button>
+        <button type="button" data-size="2000x2000">2000×2000</button>
+        <button type="button" data-size="1080x1920">세로 1080×1920</button>
+      </div>
+      <label>폭 <input type="number" id="newW" min="16" max="8000" value="1920" /> px</label>
+      <label>높이 <input type="number" id="newH" min="16" max="8000" value="1080" /> px</label>
+      <label class="check"><input type="checkbox" id="newPaper" checked /> 흰색 용지 레이어</label>
+      <div class="dialog-actions">
+        <button value="cancel">취소</button>
+        <button value="ok" class="primary">만들기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

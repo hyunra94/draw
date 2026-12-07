@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' wss://draw-relay.hyunra94.workers.dev" />
+  <meta name="theme-color" content="#1e1f22" />
+  <link rel="manifest" href="pad.webmanifest" />
+  <meta name="theme-color" content="#1e1f22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <script src="pwa.js" defer></script>
+  <title>Drawing Studio 패드</title>
+  <link rel="stylesheet" href="pad.css" />
+</head>
+<body>
+  <header id="top">
+    <span id="dot" class="dot"></span>
+    <span id="statusText">연결 중…</span>
+    <span id="toolName"></span>
+    <span id="fgNow" class="swatch" title="지금 그리기 색"></span>
+    <button id="editBtn" data-icon="pencil" data-icon-size="18"><span>편집</span></button>
+  </header>
+
+  <div id="editBar" hidden>
+    <span>바꿀 칸을 누르세요</span>
+    <select id="layoutSel" aria-label="버튼 칸 수">
+      <option value="3x3">3×3</option>
+      <option value="3x4">3×4</option>
+      <option value="3x5">3×5</option>
+      <option value="4x4">4×4</option>
+      <option value="4x5">4×5</option>
+    </select>
+    <button id="resetBtn">처음대로</button>
+    <button id="doneBtn" class="primary" data-icon="check" data-icon-size="16"><span>완료</span></button>
+  </div>
+
+  <main id="grid"></main>
+
+  <section id="bottom">
+    <label class="slider"><span>크기</span><input id="sizeIn" type="range" min="0" max="1000" value="300" /><b id="sizeVal"></b></label>
+    <label class="slider"><span>불투명</span><input id="opIn" type="range" min="0" max="1000" value="1000" /><b id="opVal"></b></label>
+    <div id="recent"></div>
+  </section>
+
+  <div id="cover" hidden>
+    <div id="coverText"></div>
+  </div>
+
+  <div id="sheet" hidden>
+    <div class="sheet-box">
+      <div class="sheet-head"><b>이 칸에 넣을 기능</b><button id="sheetClose" data-icon="close" data-icon-size="18" aria-label="닫기"></button></div>
+      <div id="sheetList"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pad.js"></script>
+</body>
+</html>
